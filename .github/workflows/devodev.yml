@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write # DevoDev: entrar en Azure sin secreto para firmar Windows
 
 jobs:
   compilar:

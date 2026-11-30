@@ -61,6 +61,13 @@ env:
   UPLOAD_ARTIFACT: "${{ inputs.upload-artifact }}"
   PUBLISH_UPDATE_METADATA: "${{ inputs.publish-update-metadata }}"
   SIGN_BASE_URL: "${{ secrets.SIGN_BASE_URL }}-2"
+  # DevoDev: firma de Windows con Azure Artifact Signing (cuenta devo-firma, perfil devodev).
+  # GitHub entra en Azure sin secreto (OIDC, aplicación devodev-github). Poner "si" cuando
+  # Microsoft haya aprobado la validación de identidad y exista el perfil de certificado.
+  DEVO_FIRMA_AZURE: "no"
+  DEVO_FIRMA_ENDPOINT: "https://neu.codesigning.azure.net/"
+  DEVO_FIRMA_CUENTA: "devo-firma"
+  DEVO_FIRMA_PERFIL: "devodev"
 
 jobs:
   validate-update-metadata-keys:
@@ -413,6 +420,29 @@ jobs:
           name: rustdesk-unsigned-windows-${{ matrix.job.arch }}
           path: rustdesk
 
+      - name: Entrar en Azure para firmar (DevoDev)
+        if: env.UPLOAD_ARTIFACT == 'true' && env.DEVO_FIRMA_AZURE == 'si'
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: e40e421c-5498-4996-955a-d5cb7225e779
+          tenant-id: 3eacd846-d310-4450-8ca5-eade8b8c2965
+          allow-no-subscriptions: true
+
+      - name: Firmar DevoDev por dentro (DevoDev)
+        if: env.UPLOAD_ARTIFACT == 'true' && env.DEVO_FIRMA_AZURE == 'si'
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
+        with:
+          endpoint: ${{ env.DEVO_FIRMA_ENDPOINT }}
+          signing-account-name: ${{ env.DEVO_FIRMA_CUENTA }}
+          certificate-profile-name: ${{ env.DEVO_FIRMA_PERFIL }}
+          files-folder: ./rustdesk
+          files-folder-filter: exe,dll
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+          exclude-environment-credential: true
+          exclude-azure-cli-credential: false
+
       - name: Sign rustdesk files
         if: env.UPLOAD_ARTIFACT == 'true' && env.SIGN_BASE_URL != '-2'
         shell: bash
@@ -546,6 +576,21 @@ jobs:
         with:
           name: rustdesk-unsigned-msi-template-${{ matrix.job.arch }}
           path: ./msi-template
+
+      - name: Firmar el instalador de DevoDev (DevoDev)
+        if: env.UPLOAD_ARTIFACT == 'true' && env.DEVO_FIRMA_AZURE == 'si'
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
+        with:
+          endpoint: ${{ env.DEVO_FIRMA_ENDPOINT }}
+          signing-account-name: ${{ env.DEVO_FIRMA_CUENTA }}
+          certificate-profile-name: ${{ env.DEVO_FIRMA_PERFIL }}
+          files-folder: ./SignOutput
+          files-folder-filter: exe,msi
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+          exclude-environment-credential: true
+          exclude-azure-cli-credential: false
 
       - name: Sign rustdesk self-extracted file
         if: env.UPLOAD_ARTIFACT == 'true' && env.SIGN_BASE_URL != '-2'
