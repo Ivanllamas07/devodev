@@ -9,6 +9,7 @@ import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/widgets/audio_input.dart';
 import 'package:flutter_hbb/common/widgets/setting_widgets.dart';
 import 'package:flutter_hbb/consts.dart';
+import 'package:flutter_hbb/devodev_importar.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_home_page.dart';
 import 'package:flutter_hbb/common/widgets/keyboard_shortcuts/page_body.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_keyboard_shortcuts_page.dart';
@@ -423,9 +424,38 @@ class _GeneralState extends State<_General> {
         if (!isWeb) record(context),
         if (!isWeb) WaylandCard(),
         other(),
+        if (!isWeb && !bind.isIncomingOnly()) traerDeRustdesk(),
         if (!bind.isIncomingOnly()) keyboardShortcuts(),
       ],
     ).marginOnly(bottom: _kListViewBottomMargin);
+  }
+
+  /// DevoDev: traer de RustDesk el historial de conexiones y los favoritos.
+  Widget traerDeRustdesk() {
+    final trayendo = false.obs;
+    return _Card(title: 'Traer de RustDesk', children: [
+      Text(
+        'Copia de RustDesk el historial de conexiones (con los nombres y '
+        'contraseñas guardadas) y los favoritos. No borra ni cambia nada de '
+        'RustDesk, y DevoDev conserva su propio ID.',
+        style: Theme.of(context).textTheme.bodySmall,
+      ).marginOnly(left: _kContentHMargin, right: _kContentHMargin, bottom: 8),
+      Obx(() => _Button(
+            trayendo.value ? 'Trayendo…' : 'Traer de RustDesk',
+            () async {
+              trayendo.value = true;
+              try {
+                final resultado = await importarDeRustdesk();
+                showToast(resultado.resumen);
+              } catch (e) {
+                showToast('No se pudo traer de RustDesk: $e');
+              } finally {
+                trayendo.value = false;
+              }
+            },
+            enabled: !trayendo.value,
+          )).marginOnly(bottom: 12),
+    ]);
   }
 
   Widget keyboardShortcuts() {

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_hbb/devodev.dart';
+import 'package:flutter_hbb/devodev_actualizar.dart';
 import 'package:flutter_hbb/mobile/pages/server_page.dart';
 import 'package:flutter_hbb/mobile/pages/settings_page.dart';
 import 'package:flutter_hbb/web/settings_page.dart';
@@ -43,6 +45,39 @@ class HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     initPages();
+    // DevoDev: avisar si en Barba se ha lanzado una versión nueva.
+    if (isAndroid) {
+      empezarABuscarActualizaciones();
+    }
+  }
+
+  /// DevoDev: franja verde arriba cuando hay una versión nueva lanzada.
+  Widget avisoActualizacion() {
+    return Obx(() {
+      final actualizacion = actualizacionDevo.value;
+      if (actualizacion == null) {
+        return const SizedBox.shrink();
+      }
+      return Material(
+        color: Devo.verde,
+        child: InkWell(
+          onTap: () => instalarActualizacion(actualizacion, (_) {}),
+          child: Row(
+            children: [
+              const Icon(Icons.system_update, color: Devo.sobreVerde),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Text(
+                  'Hay una versión nueva de DevoDev. Toca para actualizar.',
+                  style: TextStyle(
+                      color: Devo.sobreVerde, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ).paddingSymmetric(horizontal: 16, vertical: 12),
+        ),
+      );
+    });
   }
 
   void initPages() {
@@ -102,7 +137,12 @@ class HomePageState extends State<HomePage> {
               }
             }),
           ),
-          body: _pages.elementAt(_selectedIndex),
+          body: Column(
+            children: [
+              avisoActualizacion(),
+              Expanded(child: _pages.elementAt(_selectedIndex)),
+            ],
+          ),
         ));
   }
 

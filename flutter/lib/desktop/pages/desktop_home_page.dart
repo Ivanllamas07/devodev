@@ -10,6 +10,8 @@ import 'package:flutter_hbb/common/widgets/animated_rotation_widget.dart';
 import 'package:flutter_hbb/common/widgets/custom_password.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/devodev.dart';
+import 'package:flutter_hbb/devodev_importar.dart';
+import 'package:flutter_hbb/devodev_actualizar.dart';
 import 'package:flutter_hbb/desktop/pages/connection_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_setting_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_tab_page.dart';
@@ -94,6 +96,14 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       buildTip(context),
       if (!isOutgoingOnly) buildIDBoard(context),
       if (!isOutgoingOnly) buildPasswordBoard(context),
+      // DevoDev: aviso de versión nueva lanzada desde Barba.
+      Obx(() => actualizacionDevo.value == null
+          ? const SizedBox.shrink()
+          : buildInstallCard(
+              'Actualización',
+              'Hay una versión nueva de DevoDev. Se instala encima: conservas tu ID y tus ajustes.',
+              'Actualizar',
+              () => actualizarDevo(actualizacionDevo.value!))),
       FutureBuilder<Widget>(
         future: Future.value(
             Obx(() => buildHelpCards(stateGlobal.updateUrl.value))),
@@ -398,6 +408,41 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         ],
       ),
     );
+  }
+
+  /// DevoDev: baja la versión nueva, comprueba su huella y la instala encima.
+  void actualizarDevo(ActualizacionDevo actualizacion) {
+    final progreso = 0.0.obs;
+    final instalando = false.obs;
+    final error = ''.obs;
+    gFFI.dialogManager.show((setState, close, context) {
+      return CustomAlertDialog(
+        title: const Text('Actualizar DevoDev'),
+        content: Obx(() => Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(error.value.isNotEmpty
+                    ? error.value
+                    : instalando.value
+                        ? (isWindows
+                            ? 'Instalando. Windows te pedirá permiso; DevoDev se cerrará y volverá a abrirse solo.'
+                            : 'Abriendo el instalador. Arrastra DevoDev a Aplicaciones y elige Reemplazar.')
+                        : 'Descargando la versión nueva…'),
+                if (error.value.isEmpty)
+                  LinearProgressIndicator(
+                          value: instalando.value ? null : progreso.value)
+                      .marginOnly(top: 14),
+              ],
+            ).marginOnly(top: 4)),
+        actions: [dialogButton('Close', onPressed: close, isOutline: true)],
+      );
+    });
+    instalarActualizacion(actualizacion, (p) => progreso.value = p)
+        .then((_) => instalando.value = true)
+        .catchError((e) {
+      error.value = 'No se pudo actualizar: $e';
+    });
   }
 
   /// DevoDev: icono y nombre arriba del todo, como la cabecera de devodev.es.
@@ -778,6 +823,15 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     });
     Get.put<RxBool>(svcStopped, tag: 'stop-service');
     rustDeskWinManager.registerActiveWindowListener(onActiveWindowChanged);
+    // DevoDev: avisar si en Barba se ha lanzado una versión nueva.
+    empezarABuscarActualizaciones();
+    // DevoDev: la primera vez, traer de RustDesk el historial y los favoritos.
+    Future.delayed(const Duration(seconds: 2), () async {
+      final resultado = await importarDeRustdeskLaPrimeraVez();
+      if (resultado != null && mounted) {
+        showToast(resultado.resumen);
+      }
+    });
 
     screenToMap(window_size.Screen screen) => {
           'frame': {
