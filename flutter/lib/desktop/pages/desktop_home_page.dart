@@ -9,6 +9,7 @@ import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/widgets/animated_rotation_widget.dart';
 import 'package:flutter_hbb/common/widgets/custom_password.dart';
 import 'package:flutter_hbb/consts.dart';
+import 'package:flutter_hbb/devodev.dart';
 import 'package:flutter_hbb/desktop/pages/connection_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_setting_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_tab_page.dart';
@@ -32,7 +33,7 @@ class DesktopHomePage extends StatefulWidget {
   State<DesktopHomePage> createState() => _DesktopHomePageState();
 }
 
-const borderColor = Color(0xFF2F65BA);
+const borderColor = Devo.verde;
 
 class _DesktopHomePageState extends State<DesktopHomePage>
     with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
@@ -89,6 +90,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         alignment: Alignment.center,
         child: loadLogo(),
       ),
+      buildMarcaDevo(context),
       buildTip(context),
       if (!isOutgoingOnly) buildIDBoard(context),
       if (!isOutgoingOnly) buildPasswordBoard(context),
@@ -142,7 +144,19 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                     children: children,
                   ),
                 ),
-                Expanded(child: Container())
+                // DevoDev: el dibujo de devodev.es abajo, solo si queda sitio.
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) =>
+                        constraints.maxHeight >= 120
+                            ? Align(
+                                alignment: Alignment.bottomCenter,
+                                child: const DevoIlustracion()
+                                    .paddingOnly(left: 12, right: 12, bottom: 16),
+                              )
+                            : const SizedBox.shrink(),
+                  ),
+                )
               ],
             ),
             if (isOutgoingOnly)
@@ -386,6 +400,25 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     );
   }
 
+  /// DevoDev: icono y nombre arriba del todo, como la cabecera de devodev.es.
+  Widget buildMarcaDevo(BuildContext context) {
+    return Row(
+      children: [
+        loadIcon(28),
+        const SizedBox(width: 9),
+        Flexible(
+          child: Text(
+            bind.mainGetAppNameSync(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.3),
+          ),
+        ),
+      ],
+    ).paddingOnly(left: 20, right: 16, top: 18);
+  }
+
   buildTip(BuildContext context) {
     final isOutgoingOnly = bind.isOutgoingOnly();
     return Padding(
@@ -605,18 +638,13 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       children: [
         Container(
           margin: EdgeInsets.fromLTRB(
-              0, marginTop, 0, bind.isIncomingOnly() ? marginTop : 0),
+              12, marginTop, 12, bind.isIncomingOnly() ? marginTop : 0),
           child: Container(
               decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: [
-                  Color.fromARGB(255, 226, 66, 188),
-                  Color.fromARGB(255, 244, 114, 124),
-                ],
-              )),
-              padding: EdgeInsets.all(20),
+                color: Devo.verde,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              padding: EdgeInsets.all(18),
               child: Column(
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -626,7 +654,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                                   child: Text(
                                 translate(title),
                                 style: TextStyle(
-                                    color: Colors.white,
+                                    color: Devo.sobreVerde,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 15),
                               ).marginOnly(bottom: 6)),
@@ -638,7 +666,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                             translate(content),
                             style: TextStyle(
                                 height: 1.5,
-                                color: Colors.white,
+                                color: Devo.sobreVerde,
                                 fontWeight: FontWeight.normal,
                                 fontSize: 13),
                           ).marginOnly(bottom: 20)
@@ -653,8 +681,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                                       padding: 8,
                                       isOutline: true,
                                       text: translate(btnText),
-                                      textColor: Colors.white,
-                                      borderColor: Colors.white,
+                                      textColor: Devo.sobreVerde,
+                                      borderColor: Devo.sobreVerde,
                                       textSize: 20,
                                       radius: 10,
                                       onTap: onPressed,
@@ -673,7 +701,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                                         style: TextStyle(
                                             decoration:
                                                 TextDecoration.underline,
-                                            color: Colors.white,
+                                            color: Devo.sobreVerde,
                                             fontSize: 12),
                                       )).marginOnly(top: 6)),
                             ]
@@ -682,11 +710,11 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         if (closeButton != null && closeButton == true)
           Positioned(
             top: 18,
-            right: 0,
+            right: 12,
             child: IconButton(
               icon: Icon(
                 Icons.close,
-                color: Colors.white,
+                color: Devo.sobreVerde,
                 size: 20,
               ),
               onPressed: closeCard,

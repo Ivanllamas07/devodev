@@ -18,6 +18,7 @@ import 'package:flutter_hbb/models/state_model.dart';
 import 'package:flutter_hbb/utils/multi_window_manager.dart';
 import 'package:flutter_hbb/utils/platform_channel.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_hbb/devodev.dart';
 import 'package:get/get.dart';
 import 'package:get/get_rx/src/rx_workers/utils/debouncer.dart';
 import 'package:provider/provider.dart';
@@ -167,28 +168,28 @@ class ColorThemeExtension extends ThemeExtension<ColorThemeExtension> {
   final Color? divider;
 
   static final light = ColorThemeExtension(
-    border: Color(0xFFCCCCCC),
-    border2: Color(0xFFBBBBBB),
+    border: Devo.linea,
+    border2: Color(0xFFC3CCC1),
     border3: Colors.black26,
-    highlight: Color(0xFFE5E5E5),
+    highlight: Devo.verdeSuave,
     drag_indicator: Colors.grey[800],
     shadow: Colors.black,
     errorBannerBg: Color(0xFFFDEEEB),
-    me: Colors.green,
+    me: Devo.verde,
     toastBg: Colors.black.withOpacity(0.6),
     toastText: Colors.white,
     divider: Colors.black38,
   );
 
   static final dark = ColorThemeExtension(
-    border: Color(0xFF555555),
+    border: Devo.lineaOscuro,
     border2: Color(0xFFE5E5E5),
     border3: Colors.white24,
-    highlight: Color(0xFF3F3F3F),
+    highlight: Devo.suaveOscuro,
     drag_indicator: Colors.grey,
     shadow: Colors.grey,
     errorBannerBg: Color(0xFF470F2D),
-    me: Colors.greenAccent,
+    me: Devo.verdeTextoOscuro,
     toastBg: Colors.white.withOpacity(0.6),
     toastText: Colors.black,
     divider: Colors.white38,
@@ -248,17 +249,18 @@ class ColorThemeExtension extends ThemeExtension<ColorThemeExtension> {
 class MyTheme {
   MyTheme._();
 
-  static const Color grayBg = Color(0xFFEFEFF2);
-  static const Color accent = Color(0xFF0071FF);
-  static const Color accent50 = Color(0x770071FF);
-  static const Color accent80 = Color(0xAA0071FF);
+  // DevoDev: colores de devodev.es (ver lib/devodev.dart).
+  static const Color grayBg = Devo.fondo2;
+  static const Color accent = Devo.verde;
+  static const Color accent50 = Color(0x7734B24A);
+  static const Color accent80 = Color(0xAA34B24A);
   static const Color canvasColor = Color(0xFF212121);
-  static const Color border = Color(0xFFCCCCCC);
-  static const Color idColor = Color(0xFF00B6F0);
+  static const Color border = Devo.linea;
+  static const Color idColor = Devo.verde;
   static const Color darkGray = Color.fromARGB(255, 148, 148, 148);
   static const Color cmIdColor = Color(0xFF21790B);
   static const Color dark = Colors.black87;
-  static const Color button = Color(0xFF2C8CFF);
+  static const Color button = Devo.verde;
   static const Color hoverBorder = Color(0xFF999999);
 
   // ListTile
@@ -369,15 +371,23 @@ class MyTheme {
     }),
   );
 
+  // DevoDev: temas claro y oscuro con los colores, la letra (Geist) y las
+  // esquinas de devodev.es: botones y campos 10, tarjetas y ventanas 18.
   static ThemeData lightTheme = ThemeData(
     // https://stackoverflow.com/questions/77537315/after-upgrading-to-flutter-3-16-the-app-bar-background-color-button-size-and
     useMaterial3: false,
     brightness: Brightness.light,
-    hoverColor: Color.fromARGB(255, 224, 224, 224),
-    scaffoldBackgroundColor: Colors.white,
-    dialogBackgroundColor: Colors.white,
+    fontFamily: Devo.fuente,
+    hoverColor: Color(0xFFE4EBE2),
+    scaffoldBackgroundColor: Devo.fondo,
+    dialogBackgroundColor: Devo.superficie,
+    canvasColor: Devo.superficie,
+    dividerColor: Devo.linea,
+    primaryColor: Devo.verde,
     appBarTheme: AppBarTheme(
       shadowColor: Colors.transparent,
+      backgroundColor: Devo.fondo,
+      foregroundColor: Devo.texto,
     ),
     dialogTheme: DialogTheme(
       elevation: 15,
@@ -385,33 +395,47 @@ class MyTheme {
         borderRadius: BorderRadius.circular(18.0),
         side: BorderSide(
           width: 1,
-          color: grayBg,
+          color: Devo.linea,
         ),
       ),
     ),
     scrollbarTheme: scrollbarTheme,
     inputDecorationTheme: isDesktop
         ? InputDecorationTheme(
-            fillColor: grayBg,
+            fillColor: Devo.fondo,
             filled: true,
             isDense: true,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(color: Devo.linea),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(color: Devo.linea),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(color: Devo.verde, width: 1.5),
             ),
           )
-        : null,
+        : InputDecorationTheme(
+            focusedBorder: UnderlineInputBorder(
+              borderSide: BorderSide(color: Devo.verde, width: 2),
+            ),
+          ),
     textTheme: const TextTheme(
-        titleLarge: TextStyle(fontSize: 19, color: Colors.black87),
-        titleSmall: TextStyle(fontSize: 14, color: Colors.black87),
-        bodySmall: TextStyle(fontSize: 12, color: Colors.black87, height: 1.25),
-        bodyMedium:
-            TextStyle(fontSize: 14, color: Colors.black87, height: 1.25),
-        labelLarge: TextStyle(fontSize: 16.0, color: MyTheme.accent80)),
-    cardColor: grayBg,
-    hintColor: Color(0xFFAAAAAA),
+        titleLarge: TextStyle(
+            fontSize: 19, color: Devo.texto, fontWeight: FontWeight.w600),
+        titleSmall: TextStyle(fontSize: 14, color: Devo.texto),
+        bodySmall: TextStyle(fontSize: 12, color: Devo.texto2, height: 1.35),
+        bodyMedium: TextStyle(fontSize: 14, color: Devo.texto, height: 1.3),
+        labelLarge: TextStyle(fontSize: 16.0, color: Devo.verdeTexto)),
+    cardColor: Devo.superficie,
+    hintColor: Devo.texto3,
     visualDensity: VisualDensity.adaptivePlatformDensity,
     tabBarTheme: const TabBarTheme(
-      labelColor: Colors.black87,
+      labelColor: Devo.texto,
+      indicatorColor: Devo.verde,
     ),
     tooltipTheme: tooltipTheme(),
     splashColor: (isDesktop || isWebDesktop) ? Colors.transparent : null,
@@ -421,6 +445,7 @@ class MyTheme {
         ? TextButtonThemeData(
             style: TextButton.styleFrom(
               splashFactory: NoSplash.splashFactory,
+              foregroundColor: Devo.verdeTexto,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(18.0),
               ),
@@ -429,38 +454,54 @@ class MyTheme {
         : mobileTextButtonTheme,
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: MyTheme.accent,
+        backgroundColor: Devo.verde,
+        foregroundColor: Devo.sobreVerde,
+        elevation: 0,
+        textStyle:
+            TextStyle(fontFamily: Devo.fuente, fontWeight: FontWeight.w600),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8.0),
+          borderRadius: BorderRadius.circular(10.0),
         ),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        backgroundColor: grayBg,
-        foregroundColor: Colors.black87,
+        backgroundColor: Devo.superficie,
+        foregroundColor: Devo.texto,
+        side: BorderSide(color: Devo.linea),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8.0),
+          borderRadius: BorderRadius.circular(10.0),
         ),
       ),
+    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: Devo.verde),
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: Devo.verdeTexto,
+      selectionColor: Devo.verde.withOpacity(0.3),
+      selectionHandleColor: Devo.verde,
     ),
     switchTheme: switchTheme(),
     radioTheme: radioTheme(),
     checkboxTheme: checkboxTheme,
     listTileTheme: listTileTheme,
     menuBarTheme: MenuBarThemeData(
-        style:
-            MenuStyle(backgroundColor: MaterialStatePropertyAll(Colors.white))),
+        style: MenuStyle(
+            backgroundColor: MaterialStatePropertyAll(Devo.superficie))),
     colorScheme: ColorScheme.light(
-        primary: Colors.blue, secondary: accent, background: grayBg),
+      primary: Devo.verdeTexto,
+      secondary: Devo.verde,
+      onSecondary: Devo.sobreVerde,
+      background: Devo.fondo2,
+      surface: Devo.superficie,
+    ),
     popupMenuTheme: PopupMenuThemeData(
-        color: Colors.white,
+        color: Devo.superficie,
         shape: RoundedRectangleBorder(
           side: BorderSide(
               color: (isDesktop || isWebDesktop)
-                  ? Color(0xFFECECEC)
+                  ? Devo.linea
                   : Colors.transparent),
-          borderRadius: BorderRadius.all(Radius.circular(8.0)),
+          borderRadius: BorderRadius.all(Radius.circular(10.0)),
         )),
   ).copyWith(
     extensions: <ThemeExtension<dynamic>>[
@@ -471,11 +512,17 @@ class MyTheme {
   static ThemeData darkTheme = ThemeData(
     useMaterial3: false,
     brightness: Brightness.dark,
-    hoverColor: Color.fromARGB(255, 45, 46, 53),
-    scaffoldBackgroundColor: Color(0xFF18191E),
-    dialogBackgroundColor: Color(0xFF18191E),
+    fontFamily: Devo.fuente,
+    hoverColor: Devo.suaveOscuro,
+    scaffoldBackgroundColor: Devo.fondoOscuro,
+    dialogBackgroundColor: Devo.superficieOscuro,
+    canvasColor: Devo.superficieOscuro,
+    dividerColor: Devo.lineaOscuro,
+    primaryColor: Devo.verde,
     appBarTheme: AppBarTheme(
       shadowColor: Colors.transparent,
+      backgroundColor: Devo.fondoOscuro,
+      foregroundColor: Devo.textoOscuro,
     ),
     dialogTheme: DialogTheme(
       elevation: 15,
@@ -483,36 +530,52 @@ class MyTheme {
         borderRadius: BorderRadius.circular(18.0),
         side: BorderSide(
           width: 1,
-          color: Color(0xFF24252B),
+          color: Devo.lineaOscuro,
         ),
       ),
     ),
     scrollbarTheme: scrollbarThemeDark,
     inputDecorationTheme: (isDesktop || isWebDesktop)
         ? InputDecorationTheme(
-            fillColor: Color(0xFF24252B),
+            fillColor: Devo.fondo2Oscuro,
             filled: true,
             isDense: true,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(color: Devo.lineaOscuro),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(color: Devo.lineaOscuro),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(color: Devo.verde, width: 1.5),
             ),
           )
-        : null,
+        : InputDecorationTheme(
+            focusedBorder: UnderlineInputBorder(
+              borderSide: BorderSide(color: Devo.verde, width: 2),
+            ),
+          ),
     textTheme: const TextTheme(
-      titleLarge: TextStyle(fontSize: 19),
-      titleSmall: TextStyle(fontSize: 14),
-      bodySmall: TextStyle(fontSize: 12, height: 1.25),
-      bodyMedium: TextStyle(fontSize: 14, height: 1.25),
+      titleLarge: TextStyle(
+          fontSize: 19, color: Devo.textoOscuro, fontWeight: FontWeight.w600),
+      titleSmall: TextStyle(fontSize: 14, color: Devo.textoOscuro),
+      bodySmall: TextStyle(fontSize: 12, color: Devo.texto2Oscuro, height: 1.35),
+      bodyMedium: TextStyle(fontSize: 14, color: Devo.textoOscuro, height: 1.3),
       labelLarge: TextStyle(
         fontSize: 16.0,
         fontWeight: FontWeight.bold,
-        color: accent80,
+        color: Devo.verdeTextoOscuro,
       ),
     ),
-    cardColor: Color(0xFF24252B),
+    cardColor: Devo.superficieOscuro,
+    hintColor: Devo.texto3Oscuro,
     visualDensity: VisualDensity.adaptivePlatformDensity,
     tabBarTheme: const TabBarTheme(
-      labelColor: Colors.white70,
+      labelColor: Devo.textoOscuro,
+      indicatorColor: Devo.verde,
     ),
     tooltipTheme: tooltipTheme(),
     splashColor: (isDesktop || isWebDesktop) ? Colors.transparent : null,
@@ -522,8 +585,8 @@ class MyTheme {
         ? TextButtonThemeData(
             style: TextButton.styleFrom(
               splashFactory: NoSplash.splashFactory,
-              disabledForegroundColor: Colors.white70,
-              foregroundColor: Colors.white70,
+              disabledForegroundColor: Devo.texto3Oscuro,
+              foregroundColor: Devo.verdeTextoOscuro,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(18.0),
               ),
@@ -532,25 +595,34 @@ class MyTheme {
         : mobileTextButtonTheme,
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: MyTheme.accent,
-        foregroundColor: Colors.white,
+        backgroundColor: Devo.verde,
+        foregroundColor: Devo.sobreVerde,
+        elevation: 0,
+        textStyle:
+            TextStyle(fontFamily: Devo.fuente, fontWeight: FontWeight.w600),
         disabledForegroundColor: Colors.white70,
         disabledBackgroundColor: Colors.white10,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8.0),
+          borderRadius: BorderRadius.circular(10.0),
         ),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        backgroundColor: Color(0xFF24252B),
-        side: BorderSide(color: Colors.white12, width: 0.5),
-        disabledForegroundColor: Colors.white70,
-        foregroundColor: Colors.white70,
+        backgroundColor: Devo.superficieOscuro,
+        side: BorderSide(color: Devo.lineaOscuro),
+        disabledForegroundColor: Devo.texto3Oscuro,
+        foregroundColor: Devo.textoOscuro,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8.0),
+          borderRadius: BorderRadius.circular(10.0),
         ),
       ),
+    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: Devo.verde),
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: Devo.verdeTextoOscuro,
+      selectionColor: Devo.verde.withOpacity(0.35),
+      selectionHandleColor: Devo.verde,
     ),
     switchTheme: switchTheme(),
     radioTheme: radioTheme(),
@@ -558,17 +630,20 @@ class MyTheme {
     listTileTheme: listTileTheme,
     menuBarTheme: MenuBarThemeData(
         style: MenuStyle(
-            backgroundColor: MaterialStatePropertyAll(Color(0xFF121212)))),
+            backgroundColor: MaterialStatePropertyAll(Devo.fondo2Oscuro))),
     colorScheme: ColorScheme.dark(
-      primary: Colors.blue,
-      secondary: accent,
-      background: Color(0xFF24252B),
+      primary: Devo.verdeTextoOscuro,
+      secondary: Devo.verde,
+      onSecondary: Devo.sobreVerde,
+      background: Devo.fondo2Oscuro,
+      surface: Devo.superficieOscuro,
     ),
     popupMenuTheme: PopupMenuThemeData(
+        color: Devo.superficieOscuro,
         shape: RoundedRectangleBorder(
-      side: BorderSide(color: Colors.white24),
-      borderRadius: BorderRadius.all(Radius.circular(8.0)),
-    )),
+          side: BorderSide(color: Devo.lineaOscuro),
+          borderRadius: BorderRadius.all(Radius.circular(10.0)),
+        )),
   ).copyWith(
     extensions: <ThemeExtension<dynamic>>[
       ColorThemeExtension.dark,
@@ -1150,7 +1225,7 @@ Widget createDialogContent(String text) {
     spans.add(TextSpan(
       text: match.group(0) ?? '',
       style: const TextStyle(
-        color: Colors.blue,
+        color: Devo.verdeTexto,
         decoration: TextDecoration.underline,
       ),
       recognizer: TapGestureRecognizer()
@@ -1321,7 +1396,7 @@ Color? _msgboxColor(String type) {
   if (type.contains("error") || type == "re-input-password") {
     return Color(0xFFE04F5F);
   }
-  return Color(0xFF2C8CFF);
+  return Devo.verde;
 }
 
 Widget msgboxIcon(String type) {

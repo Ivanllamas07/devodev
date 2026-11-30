@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common/widgets/api_server_warning.dart';
 import 'package:flutter_hbb/common/widgets/setting_widgets.dart';
 import 'package:flutter_hbb/common/widgets/toolbar.dart';
+import 'package:flutter_hbb/devodev.dart';
 import 'package:get/get.dart';
 
 import '../../common.dart';
@@ -110,7 +111,9 @@ void showServerSettingsWithValue(
 
     Widget buildField(
         String label, TextEditingController controller, String errorMsg,
-        {String? Function(String?)? validator, bool autofocus = false}) {
+        {String? Function(String?)? validator,
+        bool autofocus = false,
+        String? hintText}) {
       if (isDesktop || isWeb) {
         return Row(
           children: [
@@ -129,6 +132,7 @@ void showServerSettingsWithValue(
                 showLabelText: false,
                 validator: validator,
                 autofocus: autofocus,
+                hintText: hintText,
               ).workaroundFreezeLinuxMint(),
             ),
           ],
@@ -140,6 +144,7 @@ void showServerSettingsWithValue(
         controller: controller,
         errorMsg: errorMsg,
         validator: validator,
+        hintText: hintText,
       ).workaroundFreezeLinuxMint();
     }
 
@@ -156,12 +161,14 @@ void showServerSettingsWithValue(
           child: Obx(() => Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  const _AvisoServidorDevo().marginOnly(bottom: 14),
                   buildField(translate('ID Server'), idCtrl, idServerMsg.value,
-                      autofocus: true),
+                      autofocus: true, hintText: Devo.servidor),
                   SizedBox(height: 8),
                   if (!isIOS && !isWeb) ...[
                     buildField(translate('Relay Server'), relayCtrl,
-                        relayServerMsg.value),
+                        relayServerMsg.value,
+                        hintText: Devo.servidor),
                     SizedBox(height: 8),
                   ],
                   buildField(
@@ -182,15 +189,22 @@ void showServerSettingsWithValue(
                     padding: EdgeInsetsDirectional.only(
                       start: isDesktop || isWeb ? labelWidth + labelSpacing : 0,
                     ),
-                    child: ApiServerWarning(
-                      controller: apiCtrl,
-                      idController: idCtrl,
-                      message: translate('api_server_connection_tip'),
-                      emptyMessage: translate('api_server_empty_tip'),
+                    // DevoDev: con todo vacío se usa el servidor de Devo; no hay aviso.
+                    child: ListenableBuilder(
+                      listenable: Listenable.merge([idCtrl, apiCtrl]),
+                      builder: (context, _) => idCtrl.text.trim().isEmpty &&
+                              apiCtrl.text.trim().isEmpty
+                          ? const SizedBox.shrink()
+                          : ApiServerWarning(
+                              controller: apiCtrl,
+                              idController: idCtrl,
+                              message: translate('api_server_connection_tip'),
+                              emptyMessage: translate('api_server_empty_tip'),
+                            ),
                     ),
                   ),
                   SizedBox(height: 8),
-                  buildField('Key', keyCtrl, ''),
+                  buildField('Key', keyCtrl, '', hintText: Devo.clave),
                   if (isInProgress)
                     Padding(
                       padding: EdgeInsets.only(top: 8),
@@ -229,11 +243,15 @@ TextFormField serverSettingsTextFormField({
   bool autofocus = false,
   bool showLabelText = true,
   EdgeInsetsGeometry? contentPadding,
+  String? hintText,
 }) {
   return TextFormField(
     controller: controller,
     decoration: InputDecoration(
       labelText: showLabelText ? label : null,
+      hintText: hintText,
+      floatingLabelBehavior:
+          hintText != null ? FloatingLabelBehavior.always : null,
       errorText: errorMsg.isEmpty ? null : errorMsg,
       contentPadding: contentPadding,
     ),
@@ -248,6 +266,41 @@ TextFormField serverSettingsTextFormField({
     enableIMEPersonalizedLearning: false,
     spellCheckConfiguration: const SpellCheckConfiguration.disabled(),
   );
+}
+
+/// DevoDev: explica que las casillas vacías ya son el servidor de Devo.
+class _AvisoServidorDevo extends StatelessWidget {
+  const _AvisoServidorDevo();
+
+  @override
+  Widget build(BuildContext context) {
+    final oscuro = Devo.oscuro(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: oscuro ? Devo.verdeSuaveOscuro : Devo.verdeSuave,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.check_circle, size: 20, color: Devo.verdeLegible(context)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'DevoDev ya viene con el servidor de Devo: lo que ves en gris es lo que usa. '
+              'Deja las casillas vacías; solo hay que escribir algo para usar otro servidor.',
+              style: TextStyle(
+                  fontSize: 13,
+                  height: 1.4,
+                  color: oscuro ? Devo.textoOscuro : Devo.texto),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 void setPrivacyModeDialog(

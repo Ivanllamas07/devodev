@@ -7,6 +7,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common/widgets/connection_page_title.dart';
 import 'package:flutter_hbb/consts.dart';
+import 'package:flutter_hbb/devodev.dart';
 import 'package:flutter_hbb/desktop/widgets/popup_menu.dart';
 import 'package:flutter_hbb/models/state_model.dart';
 import 'package:get/get.dart';
@@ -121,7 +122,7 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
                         stateGlobal.svcStatus.value == SvcStatus.connecting
                     ? kColorWarn
                     : (stateGlobal.svcStatus.value == SvcStatus.ready
-                        ? Color.fromARGB(255, 50, 190, 166)
+                        ? Devo.verde
                         : Color.fromARGB(255, 224, 79, 95)),
               ),
             ).marginSymmetric(horizontal: em),
@@ -155,6 +156,8 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
 
   _buildConnStatusMsg() {
     widget.onSvcStatusChanged?.call();
+    final listo = !_svcStopped.value &&
+        stateGlobal.svcStatus.value == SvcStatus.ready;
     return Text(
       _svcStopped.value
           ? translate("Service is not running")
@@ -163,7 +166,10 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
               : stateGlobal.svcStatus.value == SvcStatus.notReady
                   ? translate("not_ready_status")
                   : translate('Ready'),
-      style: TextStyle(fontSize: em),
+      style: TextStyle(
+          fontSize: em,
+          fontWeight: listo ? FontWeight.w600 : FontWeight.normal,
+          color: listo ? Devo.verdeLegible(context) : null),
     );
   }
 
@@ -309,10 +315,19 @@ class _ConnectionPageState extends State<ConnectionPage>
         Expanded(
             child: Column(
           children: [
-            Row(
-              children: [
-                Flexible(child: _buildRemoteIDTextField(context)),
-              ],
+            // DevoDev: la tarjeta de conectar y, si cabe, el dibujo de devodev.es.
+            LayoutBuilder(
+              builder: (context, constraints) => Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Flexible(child: _buildRemoteIDTextField(context)),
+                  if (constraints.maxWidth >= 560)
+                    Expanded(
+                      child: const DevoIlustracion(height: 160)
+                          .paddingSymmetric(horizontal: 16),
+                    ),
+                ],
+              ),
             ).marginOnly(top: 22),
             SizedBox(height: 12),
             Divider().paddingOnly(right: 12),
@@ -380,8 +395,17 @@ class _ConnectionPageState extends State<ConnectionPage>
       width: 320 + 20 * 2,
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
       decoration: BoxDecoration(
-          borderRadius: const BorderRadius.all(Radius.circular(13)),
-          border: Border.all(color: Theme.of(context).colorScheme.background)),
+        color: Theme.of(context).cardColor,
+        borderRadius: const BorderRadius.all(Radius.circular(18)),
+        border: Border.all(color: Theme.of(context).dividerColor),
+        boxShadow: const [
+          BoxShadow(
+              color: Color(0x2E182E1E),
+              blurRadius: 32,
+              spreadRadius: -16,
+              offset: Offset(0, 12)),
+        ],
+      ),
       child: Ink(
         child: Column(
           children: [
