@@ -305,11 +305,30 @@ jobs:
           prefix-key: ${{ matrix.job.os }}
 
       - name: Setup vcpkg with Github Actions binary cache
+        id: devo_vcpkg
+        continue-on-error: true
         uses: lukka/run-vcpkg@b1a0dd252f06b9e25b3c022a9a03bd7a427fb6a2 # v11
         with:
           vcpkgDirectory: C:\vcpkg
           vcpkgGitCommitId: ${{ env.VCPKG_COMMIT_ID }}
           doNotCache: false
+
+      # DevoDev: en windows-2022 el descargador de bootstrap-vcpkg falla (HTTP 618);
+      # si pasa, se baja vcpkg.exe con curl.
+      - name: Setup vcpkg (DevoDev, plan B)
+        if: steps.devo_vcpkg.outcome == 'failure'
+        shell: bash
+        run: |
+          set -e
+          cd /c/vcpkg
+          git fetch --quiet origin || true
+          git checkout --quiet --force "$VCPKG_COMMIT_ID"
+          TAG=$(grep '^VCPKG_TOOL_RELEASE_TAG=' scripts/vcpkg-tool-metadata.txt | cut -d= -f2 | tr -d '\r')
+          EXE=vcpkg.exe
+          if [ "${{ matrix.job.vcpkg-triplet }}" = "arm64-windows-static" ]; then EXE=vcpkg-arm64.exe; fi
+          curl -fsSL --retry 5 --retry-all-errors -o vcpkg.exe "https://github.com/microsoft/vcpkg-tool/releases/download/$TAG/$EXE"
+          ./vcpkg.exe version | head -1
+          echo 'VCPKG_ROOT=C:\vcpkg' >> "$GITHUB_ENV"
 
       - name: Install vcpkg dependencies
         env:
