@@ -135,6 +135,15 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
             // ready && public
             // No need to show the guide if is custom client.
             if (!isIncomingOnly) setupServerWidget(),
+            // DevoDev: firma abajo a la derecha.
+            if (!isIncomingOnly) ...[
+              const Spacer(),
+              Text(
+                'Desarrollada por Iván Llamas',
+                style: TextStyle(
+                    fontSize: 12, color: Theme.of(context).hintColor),
+              ).marginOnly(right: em),
+            ],
           ],
         );
 

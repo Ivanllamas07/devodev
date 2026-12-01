@@ -220,6 +220,13 @@ class _ServerPageState extends State<ServerPage> {
                             : ServiceNotRunningNotification(),
                         const ConnectionManager(),
                         const PermissionChecker(),
+                        // DevoDev: firma abajo.
+                        Text(
+                          'Desarrollada por Iván Llamas',
+                          style: TextStyle(
+                              fontSize: 12,
+                              color: Theme.of(context).hintColor),
+                        ).paddingOnly(top: 10),
                         SizedBox.fromSize(size: const Size(0, 15.0)),
                       ],
                     ),
