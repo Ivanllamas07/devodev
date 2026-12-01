@@ -2,4 +2,4 @@
 // una versión nueva (RustDesk sigue siendo 1.5.3 debajo). Barba lo compara con
 // la compilación «lanzada» en Ajustes → Soporte para avisar de actualizaciones.
 // /root/devodev/publicar.py lo lee de aquí para apuntarlo en devodev.json.
-const int kDevoCompilacion = 3;
+const int kDevoCompilacion = 4;

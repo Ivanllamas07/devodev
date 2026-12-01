@@ -11,6 +11,7 @@ import 'package:flutter_hbb/common/widgets/custom_password.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/devodev.dart';
 import 'package:flutter_hbb/devodev_importar.dart';
+import 'package:flutter_hbb/devodev_permisos.dart';
 import 'package:flutter_hbb/devodev_actualizar.dart';
 import 'package:flutter_hbb/desktop/pages/connection_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_setting_page.dart';
@@ -825,8 +826,10 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     rustDeskWinManager.registerActiveWindowListener(onActiveWindowChanged);
     // DevoDev: avisar si en Barba se ha lanzado una versión nueva.
     empezarABuscarActualizaciones();
-    // DevoDev: la primera vez, traer de RustDesk el historial y los favoritos.
+    // DevoDev: la primera vez, traer de RustDesk el historial y los favoritos,
+    // y dar todos los permisos a quien entre con la contraseña.
     Future.delayed(const Duration(seconds: 2), () async {
+      await ponerAccesoCompletoLaPrimeraVez();
       final resultado = await importarDeRustdeskLaPrimeraVez();
       if (resultado != null && mounted) {
         showToast(resultado.resumen);
