@@ -88,7 +88,7 @@ lazy_static::lazy_static! {
     pub static ref HARD_SETTINGS: RwLock<HashMap<String, String>> = Default::default();
     // DevoDev: sin la opción «Servidor ID/Relay» en los ajustes.
     pub static ref BUILTIN_SETTINGS: RwLock<HashMap<String, String>> = RwLock::new(
-        [("hide-server-settings".to_string(), "Y".to_string())].into_iter().collect()
+        HashMap::from([("hide-server-settings".to_string(), "Y".to_string())])
     );
 }
 
