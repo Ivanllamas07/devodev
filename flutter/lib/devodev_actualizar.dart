@@ -25,7 +25,7 @@ const String kDevoUrlActualizacion =
     'https://barbavestir.es/devodev/actualizacion';
 
 /// Cada cuánto se vuelve a preguntar mientras DevoDev está abierto.
-const Duration kDevoCadaCuantoBuscar = Duration(hours: 4);
+const Duration kDevoCadaCuantoBuscar = Duration(minutes: 30);
 
 class ActualizacionDevo {
   const ActualizacionDevo({
