@@ -153,6 +153,10 @@ class _ScanPageState extends State<ScanPage> {
       showToast('Invalid QR code');
       return;
     }
+    if (servidorFijoDevo()) {
+      showToast('DevoDev usa siempre el servidor de Barba; no se puede cambiar.');
+      return;
+    }
     try {
       final sc = ServerConfig.decode(data.substring(7));
       Timer(Duration(milliseconds: 60), () {

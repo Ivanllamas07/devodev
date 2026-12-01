@@ -3663,8 +3663,16 @@ class _CountDownButtonState extends State<_CountDownButton> {
   }
 }
 
+/// DevoDev: el servidor es fijo (Ajustes del servidor ocultos).
+bool servidorFijoDevo() =>
+    bind.mainGetBuildinOption(key: kOptionHideServerSetting) == 'Y';
+
 importConfig(List<TextEditingController>? controllers, List<RxString>? errMsgs,
     String? text) {
+  if (servidorFijoDevo()) {
+    showToast('DevoDev usa siempre el servidor de Barba; no se puede cambiar.');
+    return;
+  }
   text = text?.trim();
   if (text != null && text.isNotEmpty) {
     try {
